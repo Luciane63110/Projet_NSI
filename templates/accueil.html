@@ -1,0 +1,24 @@
+<!-- On réutilise le haut et le bas de base.html. -->
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>Catalogue des animes</h2>
+<!-- Le texte de recherche est envoyé à la fonction accueil de main.py. -->
+<form action="{{ url_for('accueil') }}" method="get">
+    <input name="recherche" value="{{ recherche }}" placeholder="Rechercher un anime">
+    <button>Rechercher</button>
+</form>
+<p>{{ total }} anime(s) trouvé(s)</p>
+<div class="catalogue">
+    <!-- Python nous donne les animes et cette boucle crée une carte pour chacun. -->
+    {% for anime in animes %}
+    <a class="carte" href="{{ url_for('fiche', id_anime=anime.id) }}">
+        <img src="{{ anime.affiche_url }}" alt="{{ anime.titre }}" loading="lazy">
+        <h3>{{ anime.titre }}</h3>
+        <p>{{ anime.statut }} | {{ anime.moy_note }} / 5</p>
+    </a>
+    {% endfor %}
+</div>
+<!-- On garde la recherche lorsqu'on change de page. -->
+{% if page > 1 %}<a href="{{ url_for('accueil', recherche=recherche, page=page-1) }}">Page précédente</a>{% endif %}
+{% if page * 30 < total %}<a href="{{ url_for('accueil', recherche=recherche, page=page+1) }}">Page suivante</a>{% endif %}
+{% endblock %}

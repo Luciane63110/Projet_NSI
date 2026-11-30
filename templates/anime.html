@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<!-- Les doubles accolades affichent une valeur envoyée par Python. -->
+<h2>{{ anime.titre }}</h2>
+<img class="affiche" src="{{ anime.affiche_url }}" alt="{{ anime.titre }}">
+<p>Auteur : {{ anime.auteur }}</p>
+<p>Genre : {{ anime.genre }}</p>
+<p>Année : {{ anime.annee }}</p>
+<p>Manga : {{ anime.nom_manga }}</p>
+<p>Source : {{ anime.source_originale }}</p>
+<p>Statut : {{ anime.statut }}</p>
+<p>Nombre total d'épisodes : {{ anime.nb_episode_total }}</p>
+<p>Note : {{ moyenne if moyenne is not none else 'Pas de note' }} / 5 ({{ nb_notes }} votes)</p>
+<h3>Saisons</h3>
+{% for saison in saisons %}
+<p>{{ saison.titre }} : {{ saison.nb_episode }} épisodes</p>
+{% endfor %}
+<h3>Commentaires ({{ commentaires|length }})</h3>
+<!-- Chaque commentaire est un dictionnaire avec un pseudo, une date et un texte. -->
+{% for commentaire in commentaires %}
+<article class="commentaire"><strong>{{ commentaire.pseudo }}</strong> — {{ commentaire.date }}<p>{{ commentaire.texte }}</p></article>
+{% endfor %}
+{% endblock %}

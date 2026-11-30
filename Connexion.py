@@ -1,58 +1,42 @@
-# Import et init
 import csv
 import hashlib
-FICHIER = "utilisateurs.csv"
-# Masqule mdp
+from pathlib import Path
+from datetime import date
+
+# On cherche le CSV dans le même dossier que ce fichier Python.
+FICHIER = Path(__file__).parent / 'utilisateurs_anime.csv'
+
+# On garde ta fonction qui transforme le mot de passe en une empreinte.
 def hash_password(mot_de_passe):
-    return hashlib.sha256(mot_de_passe.encode()).hexdigest() # Et steuplé j'ai galèré à trouver ça ne le change pas mais en gros le mot de passe est caché
-# Main defe 
-def connexion():
-    compte_existant = input("Déjà un compte (o/n) : ").lower() # Demande si compte existant (lower = met en miniscule)
-    if compte_existant == "n": # Si non
-        # Création d'un compte
-        pseudo = input("Entrer votre nom d'utilisateur : ")
-        mot_de_passe = input("Entrer votre mot de passe : ")
-        if len(mot_de_passe) <= 7: # Sécurité
-            print("Mot de passe trop court (8 caractères minimum).")
-            return connexion() # Récucu
-        with open(FICHIER, "r", newline="", encoding="utf-8") as f:
-            utilisateurs = list(csv.DictReader(f, delimiter=";")) # Init le pseudo pour le fichier
-        if any(u["pseudo"] == pseudo for u in utilisateurs): # Si le pseudo existe déjà
-            print("Ce pseudo existe déjà.")
-            return connexion() # Récucu
-        with open(FICHIER, "a", newline="", encoding="utf-8") as f:
-            writer = csv.DictWriter(
-                f,
-                fieldnames=["pseudo", "mot_de_passe", "admin"],
-                delimiter=";"
-            ) # Infos
-            writer.writerow({
-                "pseudo": pseudo,
-                "mot_de_passe": hash_password(mot_de_passe),
-                "admin": "non" # Non par défaut
-            }) # Met les infos dans le fichier
-        print("Compte créé avec succès !") # Confirmation
-    elif compte_existant == "o": # Si compte existant
-        # Connexion
-        pseudo = input("Entrer votre nom d'utilisateur : ")
-        mot_de_passe = input("Entrer votre mot de passe : ")
-        with open(FICHIER, "r", newline="", encoding="utf-8") as f:
-            utilisateurs = csv.DictReader(f, delimiter=";") # Init
-            for utilisateur in utilisateurs:
-                if utilisateur["pseudo"] == pseudo: # Username check...
-                    if utilisateur["mot_de_passe"] == hash_password(mot_de_passe): #...Puis mdp check
-                        print("Connexion réussie !")
-                        if utilisateur["admin"] == "oui":
-                            print("Bienvenue administrateur !")
-                        else:
-                            print("Bienvenue", pseudo)
-                        return # Random bullshit
-                    else:
-                        print("Mot de passe incorrect.")
-                        return
-                print("Pseudo incorrect.")
-                return connexion()
-    else:
-        print("Réponse invalide.")
-        return connexion() # Récucu
-#connexion()
+    return hashlib.sha256(mot_de_passe.encode()).hexdigest()
+
+
+def connexion(pseudo, mot_de_passe):
+    # On parcourt tous les comptes jusqu'à trouver le bon pseudo.
+    with open(FICHIER, encoding='utf-8-sig', newline='') as f:
+        for utilisateur in csv.DictReader(f, delimiter=';'):
+            if utilisateur['pseudo'] == pseudo:
+                if utilisateur['mot_de_passe'] == hash_password(mot_de_passe):
+                    return True, 'Connexion réussie !'
+                return False, 'Mot de passe incorrect.'
+    return False, 'Pseudo incorrect.'
+
+
+def inscription(pseudo, mot_de_passe):
+    # On vérifie les informations avant de créer le compte.
+    if not pseudo or len(mot_de_passe) < 8:
+        return False, 'Pseudo obligatoire et mot de passe de 8 caractères minimum.'
+    with open(FICHIER, encoding='utf-8-sig', newline='') as f:
+        lecteur = csv.DictReader(f, delimiter=';')
+        colonnes = lecteur.fieldnames
+        for utilisateur in lecteur:
+            if utilisateur['pseudo'] == pseudo:
+                return False, 'Ce pseudo existe déjà.'
+    # Le mode a ajoute une ligne sans effacer les anciens comptes.
+    with open(FICHIER, 'a', encoding='utf-8', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=colonnes, delimiter=';')
+        writer.writerow({'pseudo': pseudo, 'mot_de_passe': hash_password(mot_de_passe),
+                         'admin': 'non', 'activite': 'nouveau',
+                         'date_inscription': date.today().isoformat(),
+                         'nb_notes': 0, 'nb_commentaires': 0})
+    return True, 'Compte créé !'
