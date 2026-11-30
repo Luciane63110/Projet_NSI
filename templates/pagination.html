@@ -1,0 +1,20 @@
+<!-- Les deux étoiles transmettent tous les filtres au lien pour ne pas les perdre. -->
+<nav class="pagination">
+    {% if page > 1 %}
+    <a href="{{ url_for('accueil', page=1, **filtres) }}">Début</a>
+    <a href="{{ url_for('accueil', page=moins_dix, **filtres) }}">−10</a>
+    <a href="{{ url_for('accueil', page=page-1, **filtres) }}">Précédente</a>
+    {% endif %}
+    <strong>Page {{ page }} / {{ nb_pages }}</strong>
+    {% if page < nb_pages %}
+    <a href="{{ url_for('accueil', page=page+1, **filtres) }}">Suivante</a>
+    <a href="{{ url_for('accueil', page=plus_dix, **filtres) }}">+10</a>
+    <a href="{{ url_for('accueil', page=nb_pages, **filtres) }}">Fin</a>
+    {% endif %}
+    <form method="get" action="{{ url_for('accueil') }}">
+        <!-- Les champs cachés gardent les filtres quand on saisit un numéro de page. -->
+        {% for nom, valeur in filtres.items() %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
+        <input type="number" name="page" min="1" max="{{ nb_pages }}" value="{{ page }}" required aria-label="Numéro de page">
+        <button>Aller</button>
+    </form>
+</nav>

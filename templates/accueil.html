@@ -1,24 +1,40 @@
-<!-- On réutilise le haut et le bas de base.html. -->
 {% extends 'base.html' %}
 {% block contenu %}
 <h2>Catalogue des animes</h2>
-<!-- Le texte de recherche est envoyé à la fonction accueil de main.py. -->
-<form action="{{ url_for('accueil') }}" method="get">
-    <input name="recherche" value="{{ recherche }}" placeholder="Rechercher un anime">
-    <button>Rechercher</button>
+<!-- Tous les choix sont envoyés à Python par GET. -->
+<form action="{{ url_for('accueil') }}" method="get" class="filtres">
+    <input name="recherche" value="{{ filtres.recherche }}" placeholder="Rechercher un anime">
+    <label>Genre <select name="genre"><option value="">Tous</option>
+        {% for genre in genres %}<option {% if genre == filtres.genre %}selected{% endif %}>{{ genre }}</option>{% endfor %}
+    </select></label>
+    <label>Statut <select name="statut"><option value="">Tous</option>
+        {% for statut in ['En cours', 'Terminé'] %}<option {% if statut == filtres.statut %}selected{% endif %}>{{ statut }}</option>{% endfor %}
+    </select></label>
+    <label>Année <select name="annee"><option value="">Toutes</option>
+        {% for annee in annees %}<option {% if annee == filtres.annee %}selected{% endif %}>{{ annee }}</option>{% endfor %}
+    </select></label>
+    <label>Source <select name="source"><option value="">Toutes</option>
+        {% for source in sources %}<option {% if source == filtres.source %}selected{% endif %}>{{ source }}</option>{% endfor %}
+    </select></label>
+    <label>Note minimum <select name="note_min">
+        {% for note in [0, 1, 2, 3, 4, 5] %}<option value="{{ note }}" {% if note == filtres.note_min %}selected{% endif %}>{{ note }}/5</option>{% endfor %}
+    </select></label>
+    <label>Trier <select name="tri">
+        <option value="">Ordre du catalogue</option>
+        <option value="note" {% if filtres.tri == 'note' %}selected{% endif %}>Meilleures notes</option>
+        <option value="annee" {% if filtres.tri == 'annee' %}selected{% endif %}>Plus récents</option>
+        <option value="titre" {% if filtres.tri == 'titre' %}selected{% endif %}>A à Z</option>
+        <option value="votes" {% if filtres.tri == 'votes' %}selected{% endif %}>Plus de votes</option>
+    </select></label>
+    <button>Rechercher</button><a href="{{ url_for('accueil') }}">Réinitialiser</a>
 </form>
 <p>{{ total }} anime(s) trouvé(s)</p>
+<!-- On réutilise la même navigation en haut et en bas. -->
+{% include 'pagination.html' %}
 <div class="catalogue">
-    <!-- Python nous donne les animes et cette boucle crée une carte pour chacun. -->
     {% for anime in animes %}
-    <a class="carte" href="{{ url_for('fiche', id_anime=anime.id) }}">
-        <img src="{{ anime.affiche_url }}" alt="{{ anime.titre }}" loading="lazy">
-        <h3>{{ anime.titre }}</h3>
-        <p>{{ anime.statut }} | {{ anime.moy_note }} / 5</p>
-    </a>
+        {% include 'carte.html' %}
     {% endfor %}
 </div>
-<!-- On garde la recherche lorsqu'on change de page. -->
-{% if page > 1 %}<a href="{{ url_for('accueil', recherche=recherche, page=page-1) }}">Page précédente</a>{% endif %}
-{% if page * 30 < total %}<a href="{{ url_for('accueil', recherche=recherche, page=page+1) }}">Page suivante</a>{% endif %}
+{% include 'pagination.html' %}
 {% endblock %}

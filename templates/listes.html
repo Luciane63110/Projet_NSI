@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>Mes listes</h2>
+<!-- Chaque liste contient uniquement les animes du compte connecté. -->
+{% for titre, animes in [('Favoris', favoris), ('À voir', a_voir), ('Vus', vus)] %}
+<h3>{{ titre }} ({{ animes|length }})</h3>
+{% if not animes %}<p>Cette liste est vide.</p>{% endif %}
+<div class="catalogue">
+    {% for anime in animes %}{% include 'carte.html' %}{% endfor %}
+</div>
+{% endfor %}
+{% endblock %}

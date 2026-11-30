@@ -40,3 +40,38 @@ def inscription(pseudo, mot_de_passe):
                          'date_inscription': date.today().isoformat(),
                          'nb_notes': 0, 'nb_commentaires': 0})
     return True, 'Compte créé !'
+
+
+# On met à jour le nombre de notes et de commentaires du compte connecté.
+def modifier_compteur(pseudo, ajout_note, ajout_commentaire):
+    # Une modification de note vaut 0, une nouvelle note vaut 1.
+    if ajout_note == 0 and ajout_commentaire == 0:
+        return
+    with open(FICHIER, 'r', encoding='utf-8-sig', newline='') as fichier:
+        lecteur = csv.DictReader(fichier, delimiter=';')
+        colonnes = lecteur.fieldnames
+        utilisateurs = list(lecteur)
+
+    for utilisateur in utilisateurs:
+        if utilisateur['pseudo'] == pseudo:
+            utilisateur['nb_notes'] = int(utilisateur['nb_notes']) + ajout_note
+            utilisateur['nb_commentaires'] = max(0, int(utilisateur['nb_commentaires']) + ajout_commentaire)
+            break
+
+    # On réécrit tous les comptes pour ne perdre aucune ligne.
+    with open(FICHIER, 'w', encoding='utf-8-sig', newline='') as fichier:
+        writer = csv.DictWriter(fichier, fieldnames=colonnes, delimiter=';')
+        writer.writeheader()
+        for utilisateur in utilisateurs:
+            writer.writerow(utilisateur)
+
+
+# On lit le vrai droit administrateur dans le CSV, jamais dans le formulaire HTML.
+def est_admin(pseudo):
+    if not pseudo:
+        return False
+    with open(FICHIER, encoding='utf-8-sig', newline='') as fichier:
+        for utilisateur in csv.DictReader(fichier, delimiter=';'):
+            if utilisateur['pseudo'] == pseudo:
+                return utilisateur['admin'] == 'oui'
+    return False

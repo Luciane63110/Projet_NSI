@@ -27,3 +27,15 @@ body { font-family: Arial, sans-serif; margin: 20px; }
 .commentaire { margin: 10px 0; }
 input, button { padding: 8px; margin: 5px; }
 .header a, .main > a { color: black; margin-right: 12px; }
+
+/* Le champ de commentaire s'adapte à la taille de l'écran. */
+textarea { width: 100%; max-width: 550px; box-sizing: border-box; padding: 8px; }
+select { padding: 8px; }
+.commentaire p { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Les filtres et les boutons de navigation passent à la ligne si nécessaire. */
+.filtres, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: white; border-radius: 8px; }
+.pagination { justify-content: center; }
+.pagination a { color: black; padding: 6px; }
+.pagination input[type=number] { width: 65px; }
+.supprimer { background: #a71919; color: white; border: 0; border-radius: 4px; cursor: pointer; }

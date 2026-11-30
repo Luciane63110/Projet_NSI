@@ -10,14 +10,61 @@
 <p>Source : {{ anime.source_originale }}</p>
 <p>Statut : {{ anime.statut }}</p>
 <p>Nombre total d'épisodes : {{ anime.nb_episode_total }}</p>
-<p>Note : {{ moyenne if moyenne is not none else 'Pas de note' }} / 5 ({{ nb_notes }} votes)</p>
+{% if moyenne is not none %}
+<p>Note : {{ moyenne }} / 5 ({{ nb_notes }} votes)</p>
+{% else %}
+<p>Pas encore de note.</p>
+{% endif %}
+<p>{{ message }}</p>
+<!-- Seuls les comptes connectés voient le formulaire de note. -->
+{% if session.get('pseudo') %}
+<!-- Un clic ajoute ou retire un anime de la liste choisie. -->
+<form method="post">
+    <button name="action" value="favoris">{% if anime.id in listes.favoris %}Retirer des favoris{% else %}Ajouter aux favoris{% endif %}</button>
+    <button name="action" value="a_voir">{% if anime.id in listes.a_voir %}Retirer de À voir{% else %}À voir{% endif %}</button>
+    <button name="action" value="vus">{% if anime.id in listes.vus %}Retirer des vus{% else %}Marquer comme vu{% endif %}</button>
+</form>
+<form method="post" action="{{ url_for('fiche', id_anime=anime.id) }}">
+    <label for="note">Ta note sur 5 :</label>
+    <select name="note" id="note" required>
+        <option value="">Choisir</option>
+        {% for note in [1, 2, 3, 4, 5] %}
+        <option value="{{ note }}" {% if note == ma_note %}selected{% endif %}>{{ note }}/5</option>
+        {% endfor %}
+    </select>
+    <button name="action" value="note">Enregistrer ma note</button>
+</form>
+{% if ma_note is not none %}
+<p>Ta note actuelle : {{ ma_note }}/5. Tu peux la modifier.</p>
+{% endif %}
+{% else %}
+<p><a href="{{ url_for('compte') }}">Connecte-toi pour noter ou commenter.</a></p>
+{% endif %}
 <h3>Saisons</h3>
 {% for saison in saisons %}
 <p>{{ saison.titre }} : {{ saison.nb_episode }} épisodes</p>
 {% endfor %}
-<h3>Commentaires ({{ commentaires|length }})</h3>
+<h3>Commentaires ({{ nb_commentaires }})</h3>
+<!-- Le formulaire envoie le texte à Python, qui enregistre aussi la date et le pseudo. -->
+{% if session.get('pseudo') %}
+<form method="post" action="{{ url_for('fiche', id_anime=anime.id) }}">
+    <label for="texte">Ton commentaire :</label><br>
+    <textarea id="texte" name="texte" rows="4" maxlength="1000" required></textarea><br>
+    <button name="action" value="commentaire">Publier</button>
+</form>
+{% endif %}
+<p>Du plus récent au plus ancien.</p>
 <!-- Chaque commentaire est un dictionnaire avec un pseudo, une date et un texte. -->
 {% for commentaire in commentaires %}
-<article class="commentaire"><strong>{{ commentaire.pseudo }}</strong> — {{ commentaire.date }}<p>{{ commentaire.texte }}</p></article>
+<article class="commentaire"><strong>{{ commentaire.pseudo }}</strong> — {{ commentaire.date }}<p>{{ commentaire.texte }}</p>
+    <!-- Seul un administrateur voit ce bouton. Python vérifie aussi ses droits. -->
+    {% if admin %}
+    <form method="post">
+        <input type="hidden" name="numero" value="{{ loop.index0 }}">
+        <input type="hidden" name="identifiant" value="{{ identifiants[loop.index0] }}">
+        <button class="supprimer" name="action" value="supprimer_commentaire">Supprimer le commentaire</button>
+    </form>
+    {% endif %}
+</article>
 {% endfor %}
 {% endblock %}
