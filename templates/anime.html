@@ -2,19 +2,25 @@
 {% block contenu %}
 <!-- Les doubles accolades affichent une valeur envoyée par Python. -->
 <h2>{{ anime.titre }}</h2>
-<img class="affiche" src="{{ anime.affiche_url }}" alt="{{ anime.titre }}">
-<p>Auteur : {{ anime.auteur }}</p>
-<p>Genre : {{ anime.genre }}</p>
-<p>Année : {{ anime.annee }}</p>
-<p>Manga : {{ anime.nom_manga }}</p>
-<p>Source : {{ anime.source_originale }}</p>
-<p>Statut : {{ anime.statut }}</p>
-<p>Nombre total d'épisodes : {{ anime.nb_episode_total }}</p>
-{% if moyenne is not none %}
-<p>Note : {{ moyenne }} / 5 ({{ nb_notes }} votes)</p>
-{% else %}
-<p>Pas encore de note.</p>
-{% endif %}
+<div class="anime-presentation">
+    <div class="anime-affiche">
+        <img class="affiche" src="{{ anime.affiche_url }}" alt="{{ anime.titre }}">
+    </div>
+    <div class="anime-infos">
+        <p>Auteur : {{ anime.auteur }}</p>
+        <p>Genre : {{ anime.genre }}</p>
+        <p>Année : {{ anime.annee }}</p>
+        <p>Manga : {{ anime.nom_manga }}</p>
+        <p>Source : {{ anime.source_originale }}</p>
+        <p>Statut : {{ anime.statut }}</p>
+        <p>Nombre total d'épisodes : {{ anime.nb_episode_total }}</p>
+        {% if moyenne is not none %}
+        <p>Note : {{ moyenne }} / 5 ({{ nb_notes }} votes)</p>
+        {% else %}
+        <p>Pas encore de note.</p>
+        {% endif %}
+    </div>
+</div>
 <p>{{ message }}</p>
 <!-- Seuls les comptes connectés voient le formulaire de note. -->
 {% if session.get('pseudo') %}

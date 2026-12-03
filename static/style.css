@@ -39,3 +39,48 @@ select { padding: 8px; }
 .pagination a { color: black; padding: 6px; }
 .pagination input[type=number] { width: 65px; }
 .supprimer { background: #a71919; color: white; border: 0; border-radius: 4px; cursor: pointer; }
+
+/* Mise en page des pages d'affiche et d'informations d'anime. */
+.affiche {
+    display: block;
+    width: min(100%, 320px);
+    max-height: 480px;
+    object-fit: contain;
+    margin: 20px auto;
+    padding: 10px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgba(20, 35, 70, 0.2);
+}
+
+.main h1, .main h2 {
+    color: #172554;
+}
+
+.main p {
+    line-height: 1.6;
+}
+
+.anime-info {
+    max-width: 850px;
+    margin: 20px auto;
+    padding: 20px;
+    background: rgba(255, 255, 255, 0.9);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(20, 35, 70, 0.14);
+}
+
+@media (min-width: 700px) {
+    .anime-detail {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .anime-detail .affiche {
+        margin: 0;
+    }
+
+    .anime-detail .anime-info {
+        margin: 20px auto;
+    }
+}
