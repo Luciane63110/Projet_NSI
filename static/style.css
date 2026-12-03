@@ -1,32 +1,80 @@
 body {
-    background-color: cornflowerblue;
+    background-color: #243b64;
 }
 
 .header {
-    background-color: cornflowerblue;
-    color: black
+    background-color: #243b64;
+    color: #eef2f8
 }
 
 .main {
-    background-color: cornflowerblue;
-    color: black
+    background-color: #243b64;
+    color: #eef2f8
 }
 
 .footer {
-    background-color: cornflowerblue;
-    color: black
+    background-color: #243b64;
+    color: #eef2f8
 }
 /* On garde le bleu de départ et on ajoute une présentation simple. */
-body { font-family: Arial, sans-serif; margin: 20px; }
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+    color: #eef2f8;
+    background: linear-gradient(135deg, #17243b, #243b64);
+    min-height: 100vh;
+}
+.header, .main, .footer {
+    padding: 18px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+}
+.header, .footer { background: rgba(8, 17, 33, 0.48); }
+.main { background: rgba(8, 17, 33, 0.35); }
+.header h1, .main h1 { margin-top: 0; }
 /* Les cartes se placent automatiquement les unes à côté des autres. */
 .catalogue { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin: 20px 0; }
-.carte, .commentaire { background: white; padding: 12px; border-radius: 8px; color: black; }
+.carte, .commentaire { background: #263650; padding: 12px; border-radius: 8px; color: #eef2f8; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); }
 .carte { text-decoration: none; }
+.carte { transition: transform 160ms ease, box-shadow 160ms ease; }
+.carte:hover { transform: translateY(-3px); box-shadow: 0 7px 16px rgba(20, 35, 70, 0.2); }
 .carte img { width: 100%; height: 220px; object-fit: contain; }
 .affiche { width: 200px; }
 .commentaire { margin: 10px 0; }
-input, button { padding: 8px; margin: 5px; }
+input, button { padding: 8px; margin: 5px; border: 1px solid #b7c8e8; border-radius: 5px; }
+button { background: #244985; color: white; cursor: pointer; }
+button:hover { background: #18345f; }
+input:focus, textarea:focus, select:focus { outline: 2px solid #315da8; outline-offset: 1px; }
 .header a, .main > a { color: black; margin-right: 12px; }
+
+/* Header navigation: clear hover/focus states and fill the available width. */
+.header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.header a {
+    display: inline-block;
+    padding: 9px 12px;
+    margin: 0;
+    border-radius: 6px;
+    color: #eef2f8;
+    text-decoration: none;
+    transition: background-color 160ms ease, color 160ms ease;
+}
+
+.header a:hover,
+.header a:focus-visible {
+    background-color: #315da8;
+    color: #fff;
+    outline: none;
+}
+
+.header > * {
+    min-width: 0;
+}
 
 /* Le champ de commentaire s'adapte à la taille de l'écran. */
 textarea { width: 100%; max-width: 550px; box-sizing: border-box; padding: 8px; }
@@ -34,7 +82,7 @@ select { padding: 8px; }
 .commentaire p { white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* Les filtres et les boutons de navigation passent à la ligne si nécessaire. */
-.filtres, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: white; border-radius: 8px; }
+.filtres, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: #263650; border-radius: 8px; }
 .pagination { justify-content: center; }
 .pagination a { color: black; padding: 6px; }
 .pagination input[type=number] { width: 65px; }
@@ -48,13 +96,13 @@ select { padding: 8px; }
     object-fit: contain;
     margin: 20px auto;
     padding: 10px;
-    background: white;
+    background: #263650;
     border-radius: 12px;
     box-shadow: 0 6px 18px rgba(20, 35, 70, 0.2);
 }
 
 .main h1, .main h2 {
-    color: #172554;
+    color: #eef2f8;
 }
 
 .main p {
@@ -65,7 +113,7 @@ select { padding: 8px; }
     max-width: 850px;
     margin: 20px auto;
     padding: 20px;
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(19, 32, 52, 0.94);
     border-radius: 12px;
     box-shadow: 0 4px 14px rgba(20, 35, 70, 0.14);
 }
@@ -73,14 +121,91 @@ select { padding: 8px; }
 @media (min-width: 700px) {
     .anime-detail {
         display: flex;
-        flex-direction: column;
+        flex-direction: row;
+        align-items: flex-start;
+        gap: 20px;
     }
 
     .anime-detail .affiche {
+        flex: 0 0 320px;
+        width: 320px;
         margin: 0;
     }
 
     .anime-detail .anime-info {
-        margin: 20px auto;
+        flex: 1;
+        min-width: 0;
+        margin: 0;
     }
+}
+
+/* Navigation plus lisible, avec des zones cliquables et un état survolé. */
+.pagination {
+    gap: 8px;
+    margin: 20px 0;
+    box-shadow: 0 3px 10px rgba(20, 35, 70, 0.1);
+}
+
+.pagination a,
+.pagination button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 38px;
+    min-height: 38px;
+    box-sizing: border-box;
+    margin: 0;
+    border-radius: 6px;
+    text-decoration: none;
+}
+
+.pagination a {
+    background: #344967;
+    color: #eef2f8;
+}
+
+.pagination a:hover,
+.pagination a:focus-visible {
+    background: #315da8;
+    color: white;
+}
+
+.pagination input[type=number] {
+    min-height: 38px;
+    box-sizing: border-box;
+    margin: 0;
+}
+
+/* Présentation accueillante de l'accueil et du catalogue. */
+.accueil {
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+.accueil .header {
+    padding: clamp(24px, 5vw, 48px);
+    text-align: center;
+}
+
+.accueil .header h1 {
+    font-size: clamp(2rem, 5vw, 3rem);
+}
+
+.accueil .catalogue {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+}
+
+.accueil .carte {
+    display: block;
+    color: #eef2f8;
+}
+
+.accueil .carte:focus-visible {
+    outline: 3px solid #244985;
+    outline-offset: 3px;
+}
+
+@media (max-width: 480px) {
+    .pagination { justify-content: center; }
+    .pagination input[type=number] { width: 58px; }
 }

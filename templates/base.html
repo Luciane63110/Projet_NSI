@@ -1,31 +1,47 @@
 <!DOCTYPE html>
 <html lang="fr">
+<!-- initialisation -->
 <head>
+    <!-- head sert ici à continuer l'initialisation et mettre le titre de haut de page-->
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rukato</title>
+    <meta name="description" content="Rukato, gérez vos listes facilement.">
+    <meta name="theme-color" content="#ffffff">
+    <title>{% block titre %}Rukato{% endblock %}</title>
     <!-- Flask retrouve le CSS dans le dossier static. -->
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
+    <a class="skip-link" href="#contenu-principal">Aller au contenu principal</a>
+
+    <!-- En-tête de la page, juste au-dessus du contenu principal -->
     <header class="header">
-        <h1>Rukato</h1>
-        <a href="{{ url_for('accueil') }}">Accueil</a>
-        <!-- On affiche le pseudo uniquement si la personne est connectée. -->
-        {% if session.get('pseudo') %}
-            <a href="{{ url_for('mes_listes') }}">Mes listes</a>
-            <span>Bienvenue {{ session['pseudo'] }}</span>
-            <form action="{{ url_for('deconnexion') }}" method="post"><button>Déconnexion</button></form>
-        {% else %}
-            <a href="{{ url_for('compte') }}">Connexion / Inscription</a>
-        {% endif %}
+        <a class="logo" href="{{ url_for('accueil') }}" aria-label="Accueil Rukato">
+            <h1>Rukato</h1>
+        </a>
+        <nav class="navigation" aria-label="Navigation principale">
+            <a href="{{ url_for('accueil') }}">Accueil</a>
+            <!-- On affiche le pseudo uniquement si la personne est connectée. -->
+            {% if session.get('pseudo') %}
+                <a href="{{ url_for('mes_listes') }}">Mes listes</a>
+                <span class="pseudo">Bienvenue, {{ session['pseudo'] }}</span>
+                <form class="deconnexion" action="{{ url_for('deconnexion') }}" method="post">
+                    <button type="submit">Déconnexion</button>
+                </form>
+            {% else %}
+                <a href="{{ url_for('compte') }}">Connexion / Inscription</a>
+            {% endif %}
+        </nav>
     </header>
-    <hr>
-    <main class="main">
+
+    <main class="main" id="contenu-principal">
         <!-- Les autres pages HTML remplissent cette partie. -->
         {% block contenu %}{% endblock %}
     </main>
-    <hr>
-    <footer class="footer"><p>2026-2027 Rukato - Tous les droits réservés.</p></footer>
+
+    <!-- Pied de page -->
+    <footer class="footer">
+        <p>&copy; 2026-2027 Rukato - Tous les droits réservés.</p>
+    </footer>
 </body>
 </html>

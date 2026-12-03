@@ -1,11 +1,13 @@
+<!-- Fichier pour afficher les listes d'animes de l'utilisateur. -->
 {% extends 'base.html' %}
 {% block contenu %}
 <h2>Mes listes</h2>
-<!-- Chaque liste contient uniquement les animes du compte connecté. -->
+<!-- Chaque liste contient uniquement les animes du compte connecté ; ils sont rangés dans le fichier listes.csv -->
 {% for titre, animes in [('Favoris', favoris), ('À voir', a_voir), ('Vus', vus)] %}
-<h3>{{ titre }} ({{ animes|length }})</h3>
-{% if not animes %}<p>Cette liste est vide.</p>{% endif %}
+<h3>{{ titre }} ({{ animes|length }})</h3> <!-- Ex: Favoris (5) -->
+{% if not animes %}<p>Cette liste est vide.</p>{% endif %} <!--Condition-->
 <div class="catalogue">
+    <!-- Affichage des cartes d'animes pour chaque anime dans la liste -->
     {% for anime in animes %}{% include 'carte.html' %}{% endfor %}
 </div>
 {% endfor %}

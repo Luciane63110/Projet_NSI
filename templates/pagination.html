@@ -1,20 +1,23 @@
-<!-- Les deux étoiles transmettent tous les filtres au lien pour ne pas les perdre. -->
-<nav class="pagination">
-    {% if page > 1 %}
-    <a href="{{ url_for('accueil', page=1, **filtres) }}">Début</a>
+<!-- Fichier de pagination pour la page d'accueil. Il est inclus dans accueil.html. Il est utilisé pour naviguer entre les pages de résultats, avec des liens pour aller au début, à la fin, à la page précédente et suivante, ainsi qu'un formulaire pour saisir directement un numéro de page. Les filtres sont conservés lors de la navigation. -->
+<nav class="pagination"> <!-- nav défini -->
+    {% if page > 1 %} <!-- Condition pour afficher les liens de navigation si la page actuelle est supérieure à 1 -->
+    <!-- Liens de navigation avec gestion des filtres-->
+    <a href="{{ url_for('accueil', page=1, **filtres) }}">Début</a> 
     <a href="{{ url_for('accueil', page=moins_dix, **filtres) }}">−10</a>
     <a href="{{ url_for('accueil', page=page-1, **filtres) }}">Précédente</a>
     {% endif %}
-    <strong>Page {{ page }} / {{ nb_pages }}</strong>
-    {% if page < nb_pages %}
+    <strong>Page {{ page }} / {{ nb_pages }}</strong> <!-- Affichage du numéro de page et du nombre total de pages -->
+    {% if page < nb_pages %} <!-- Condition pour afficher le lien "Suivante" si la page actuelle est inférieure au nombre total de pages -->
+    <!-- Liens de navigation avec gestion des filtres-->
     <a href="{{ url_for('accueil', page=page+1, **filtres) }}">Suivante</a>
     <a href="{{ url_for('accueil', page=plus_dix, **filtres) }}">+10</a>
     <a href="{{ url_for('accueil', page=nb_pages, **filtres) }}">Fin</a>
     {% endif %}
-    <form method="get" action="{{ url_for('accueil') }}">
+    <form method="get" action="{{ url_for('accueil') }}"> <!-- Formulaire pour saisir directement un numéro de page -->
         <!-- Les champs cachés gardent les filtres quand on saisit un numéro de page. -->
         {% for nom, valeur in filtres.items() %}<input type="hidden" name="{{ nom }}" value="{{ valeur }}">{% endfor %}
+        <!-- Champ pour saisir le numéro de page -->
         <input type="number" name="page" min="1" max="{{ nb_pages }}" value="{{ page }}" required aria-label="Numéro de page">
-        <button>Aller</button>
+        <button>Aller</button> <!-- Bouton pour soumettre le formulaire -->
     </form>
 </nav>
