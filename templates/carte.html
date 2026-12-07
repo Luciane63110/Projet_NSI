@@ -1,7 +1,0 @@
-<!-- Cette carte est utilisée dans le catalogue et les listes personnelles. -->
-<a class="carte" href="{{ url_for('fiche', id_anime=anime.id) }}">
-    <img src="{{ anime.affiche_url }}" alt="{{ anime.titre }}" loading="lazy">
-    <h3>{{ anime.titre }}</h3>
-    <p>{{ anime.statut }} | {{ anime.moy_note }} / 5</p>
-    <p>{{ anime.nb_notes }} notes — {{ anime.nb_commentaires }} commentaires</p>
-</a>
