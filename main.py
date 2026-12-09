@@ -5,7 +5,8 @@ from pathlib import Path
 from datetime import datetime
 from flask import Flask, render_template, request, session, redirect, url_for, abort
 from Connexion import connexion, inscription, modifier_compteur, est_admin, hash_password
-from Listes import lire_listes, modifier_liste
+from Listes import lire_listes, modifier_liste, supprimer_anime_listes
+from logique import calculer_moyenne, date_commentaire, par_note, par_annee, par_titre, par_votes, etoiles, valider_oeuvre
 
 app = Flask(__name__)
 # La clé protège la session qui retient le pseudo du compte connecté.
@@ -20,6 +21,7 @@ with open(FICHIER, 'r', encoding='utf-8-sig', newline='') as fichier:
 
 
 def sauvegarder_catalogue():
+    """Enregistre le catalogue complet dans le CSV."""
     # Le mode w remplace le fichier par le catalogue entier mis à jour.
     # On conserve toutes les lignes et toutes les colonnes.
     with open(FICHIER, 'w', encoding='utf-8-sig', newline='') as fichier:
@@ -29,41 +31,9 @@ def sauvegarder_catalogue():
             writer.writerow(anime)
 
 
-def calculer_moyenne(notes):
-    # On additionne les notes une par une puis on divise par leur nombre.
-    if len(notes) == 0:
-        return None
-    total = 0
-    for pseudo in notes:
-        total = total + notes[pseudo]
-    return round(total / len(notes), 2)
-
-
-def date_commentaire(commentaire):
-    # Les dates sont au format année-mois-jour heure:minute:seconde.
-    # Ce format permet de les trier directement comme du texte.
-    return commentaire['date']
-
-
-# Ces fonctions donnent la valeur utilisée pour classer les animes.
-def par_note(anime):
-    return float(anime['moy_note'] or 0)
-
-
-def par_annee(anime):
-    return int(anime['annee'] or 0)
-
-
-def par_titre(anime):
-    return anime['titre'].lower()
-
-
-def par_votes(anime):
-    return int(anime['nb_notes'] or 0)
-
-
 @app.route('/')
 def accueil():
+    """Filtre, trie et affiche une page de résultats."""
     # On récupère tous les filtres choisis dans le formulaire HTML.
     recherche = request.args.get('recherche', '').strip()
     genre = request.args.get('genre', '')
@@ -133,6 +103,7 @@ def accueil():
 
 @app.route('/mes-listes')
 def mes_listes():
+    """Affiche les listes du compte connecté."""
     pseudo = session.get('pseudo')
     if not pseudo:
         return redirect(url_for('compte'))
@@ -152,11 +123,13 @@ def mes_listes():
 
 # Une empreinte permet de vérifier que le commentaire choisi n'a pas changé.
 def identifiant_commentaire(commentaire):
+    """Calcule une empreinte stable du commentaire."""
     return hash_password(json.dumps(commentaire, sort_keys=True, ensure_ascii=False))
 
 
 @app.route('/anime/<int:id_anime>', methods=['GET', 'POST'])
 def fiche(id_anime):
+    """Affiche une œuvre et traite les actions sur sa fiche."""
     # On cherche l'anime correspondant au numéro dans l'adresse.
     anime = None
     for element in lecteur:
@@ -272,6 +245,7 @@ def fiche(id_anime):
 
 @app.route('/compte', methods=['GET', 'POST'])
 def compte():
+    """Traite la connexion ou la création de compte."""
     message = ''
     if request.method == 'POST':
         pseudo = request.form.get('pseudo', '').strip()
@@ -288,8 +262,61 @@ def compte():
 
 @app.route('/deconnexion', methods=['POST'])
 def deconnexion():
+    """Efface la session du compte connecté."""
     session.clear()
     return redirect(url_for('accueil'))
+
+
+
+@app.context_processor
+def outils_interface():
+    """Rend les étoiles et le droit admin accessibles aux modèles HTML."""
+    return {'etoiles': etoiles, 'admin_catalogue': est_admin(session.get('pseudo'))}
+
+
+@app.route('/catalogue/gerer', methods=['GET', 'POST'])
+@app.route('/catalogue/gerer/<int:id_anime>', methods=['GET', 'POST'])
+def gerer_catalogue(id_anime=None):
+    """Permet uniquement à un administrateur de gérer les œuvres."""
+    if not est_admin(session.get('pseudo')):
+        abort(403)
+    anime = None
+    if id_anime is not None:
+        for element in lecteur:
+            if element['id'] == str(id_anime):
+                anime = element
+                break
+        if anime is None:
+            abort(404)
+    message = ''
+    valeurs = anime.copy() if anime else {}
+    if request.method == 'POST':
+        if request.form.get('action') == 'supprimer':
+            if anime is None:
+                abort(400)
+            for pseudo in json.loads(anime['notes']):
+                modifier_compteur(pseudo, -1, 0)
+            for commentaire in json.loads(anime['commentaires']):
+                modifier_compteur(commentaire['pseudo'], 0, -1)
+            supprimer_anime_listes(anime['id'])
+            lecteur.remove(anime)
+            sauvegarder_catalogue()
+            return redirect(url_for('accueil'))
+        for champ in ['titre', 'annee', 'genre', 'auteur', 'statut', 'source_originale', 'affiche_url']:
+            valeurs[champ] = request.form.get(champ, '').strip()
+        if not valider_oeuvre(valeurs['titre'], valeurs['annee'], valeurs['genre'], valeurs['auteur']):
+            message = 'Titre, genre, auteur et année valide obligatoires.'
+        else:
+            if anime is None:
+                anime = dict.fromkeys(colonnes, '')
+                anime.update({'id': str(max([int(a['id']) for a in lecteur], default=0)+1),
+                              'notes': '{}', 'commentaires': '[]', 'saisons': '[]',
+                              'nb_notes': '0', 'nb_commentaires': '0'})
+                lecteur.append(anime)
+            anime.update(valeurs)
+            sauvegarder_catalogue()
+            return redirect(url_for('fiche', id_anime=anime['id']))
+    return render_template('gestion.html', anime=valeurs, id_anime=id_anime, message=message)
 
 
 if __name__ == '__main__':

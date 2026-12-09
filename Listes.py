@@ -7,6 +7,7 @@ COLONNES = ['pseudo', 'id_anime', 'liste']
 
 
 def lire_lignes():
+    """Charge les lignes du CSV des listes."""
     if not FICHIER.exists():
         return []
     with open(FICHIER, encoding='utf-8-sig', newline='') as fichier:
@@ -14,6 +15,7 @@ def lire_lignes():
 
 
 def lire_listes(pseudo):
+    """Retourne les listes du pseudo demandé."""
     # Chaque compte possède ses propres listes d'identifiants d'animes.
     listes = {'favoris': [], 'a_voir': [], 'vus': []}
     if pseudo:
@@ -24,6 +26,7 @@ def lire_listes(pseudo):
 
 
 def modifier_liste(pseudo, id_anime, liste):
+    """Ajoute ou retire une œuvre dans une liste."""
     lignes = lire_lignes()
     nouvelles_lignes = []
     existe = False
@@ -53,3 +56,11 @@ def modifier_liste(pseudo, id_anime, liste):
         writer.writeheader()
         for ligne in nouvelles_lignes:
             writer.writerow(ligne)
+
+def supprimer_anime_listes(id_anime):
+    """Retire une œuvre supprimée de toutes les listes personnelles."""
+    lignes = [ligne for ligne in lire_lignes() if ligne['id_anime'] != id_anime]
+    with open(FICHIER, 'w', encoding='utf-8-sig', newline='') as fichier:
+        writer = csv.DictWriter(fichier, fieldnames=COLONNES, delimiter=';')
+        writer.writeheader()
+        writer.writerows(lignes)

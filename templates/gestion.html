@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+{% block contenu %}
+<h2>{% if id_anime %}Modifier une œuvre{% else %}Ajouter une œuvre{% endif %}</h2>
+<p>{{ message }}</p>
+<form method="post">
+{% for champ, label in [('titre','Titre'),('annee','Année'),('genre','Genre'),('auteur','Auteur / réalisateur'),('statut','Statut'),('source_originale','Source'),('affiche_url','URL de l’affiche')] %}
+<p><label>{{ label }} <input name="{{ champ }}" value="{{ anime.get(champ, '') }}" {% if champ in ['titre','annee','genre','auteur'] %}required{% endif %}></label></p>
+{% endfor %}
+<button name="action" value="enregistrer">Enregistrer</button>
+</form>
+{% if id_anime %}<form method="post" onsubmit="return confirm('Supprimer définitivement cette œuvre et ses avis ?')"><button class="supprimer" name="action" value="supprimer">Supprimer définitivement</button></form>{% endif %}
+{% endblock %}
