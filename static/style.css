@@ -52,7 +52,22 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #315da8; outline-
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    justify-content: flex-start;
+    gap: 12px 18px;
+    min-height: 72px;
+    padding: 18px 24px;
+    border: 1px solid rgba(238, 242, 248, 0.14);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+}
+
+.header .logo {
+    margin-right: auto;
+}
+
+.header .logo:hover,
+.header .logo:focus-visible {
+    background: transparent;
+    outline: none;
 }
 
 .header a {
@@ -62,14 +77,16 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #315da8; outline-
     border-radius: 6px;
     color: #eef2f8;
     text-decoration: none;
-    transition: background-color 160ms ease, color 160ms ease;
+    font-weight: 600;
+    transition: color 300ms ease, opacity 300ms ease;
 }
 
 .header a:hover,
 .header a:focus-visible {
-    background-color: #315da8;
-    color: #fff;
-    outline: none;
+    opacity: 1;
+    background: rgba(238, 242, 248, 0.12);
+    outline: 2px solid rgba(238, 242, 248, 0.5);
+    outline-offset: 2px;
 }
 
 .header > * {
@@ -208,4 +225,48 @@ select { padding: 8px; }
 @media (max-width: 480px) {
     .pagination { justify-content: center; }
     .pagination input[type=number] { width: 58px; }
+}
+
+/* Recherche et filtres : champ accessible, lisible et sans bouton de réinitialisation. */
+.filtres,
+form[action*="rechercher"] {
+    gap: 12px;
+}
+
+.filtres input[type="search"],
+.filtres input[name*="rech"],
+.filtres input[name*="titre"],
+input[type="search"] {
+    flex: 1 1 220px;
+    min-width: min(220px, 100%);
+    min-height: 42px;
+    box-sizing: border-box;
+    background: #eef2f8;
+    color: #17243b;
+    border: 2px solid transparent;
+}
+
+.filtres input[type="search"]:focus,
+.filtres input[name*="rech"]:focus,
+.filtres input[name*="titre"]:focus,
+input[type="search"]:focus {
+    border-color: #315da8;
+    background: white;
+}
+
+.filtres button,
+form[action*="rechercher"] button {
+    min-height: 42px;
+}
+
+/* Couvre les variantes fréquentes du bouton/lien de réinitialisation. */
+button.reset,
+button.reinitialiser,
+button[name*="reset"],
+button[name*="reinitial"],
+input[type="reset"],
+.reset,
+.reinitialiser,
+a[href*="reset"] {
+    display: none !important;
 }

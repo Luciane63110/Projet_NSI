@@ -26,7 +26,7 @@
         <option value="titre" {% if filtres.tri == 'titre' %}selected{% endif %}>A à Z</option>
         <option value="votes" {% if filtres.tri == 'votes' %}selected{% endif %}>Plus de votes</option>
     </select></label>
-    <button>Rechercher</button><a href="{{ url_for('accueil') }}">Réinitialiser</a>
+    <button>Rechercher</button>
 </form>
 <!-- Bon j'ai la flemme de tout commenter mais ce form sert a trier les animes -->
 <p>{{ total }} anime(s) trouvé(s)</p>
