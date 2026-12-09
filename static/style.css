@@ -1,21 +1,3 @@
-body {
-    background-color: #243b64;
-}
-
-.header {
-    background-color: #243b64;
-    color: #eef2f8
-}
-
-.main {
-    background-color: #243b64;
-    color: #eef2f8
-}
-
-.footer {
-    background-color: #243b64;
-    color: #eef2f8
-}
 /* On garde le bleu de départ et on ajoute une présentation simple. */
 body {
     font-family: Arial, sans-serif;
@@ -23,6 +5,7 @@ body {
     color: #eef2f8;
     background: linear-gradient(135deg, #17243b, #243b64);
     min-height: 100vh;
+    box-sizing: border-box;
 }
 .header, .main, .footer {
     padding: 18px;
@@ -33,7 +16,7 @@ body {
 .main { background: rgba(8, 17, 33, 0.35); }
 .header h1, .main h1 { margin-top: 0; }
 /* Les cartes se placent automatiquement les unes à côté des autres. */
-.catalogue { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 15px; margin: 20px 0; }
+.catalogue { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 220px)); justify-content: center; gap: 15px; margin: 20px 0; }
 .carte, .commentaire { background: #263650; padding: 12px; border-radius: 8px; color: #eef2f8; box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3); }
 .carte { text-decoration: none; }
 .carte { transition: transform 160ms ease, box-shadow 160ms ease; }
@@ -45,7 +28,7 @@ input, button { padding: 8px; margin: 5px; border: 1px solid #b7c8e8; border-rad
 button { background: #244985; color: white; cursor: pointer; }
 button:hover { background: #18345f; }
 input:focus, textarea:focus, select:focus { outline: 2px solid #315da8; outline-offset: 1px; }
-.header a, .main > a { color: black; margin-right: 12px; }
+.main > a { color: #eef2f8; margin-right: 12px; }
 
 /* Header navigation: clear hover/focus states and fill the available width. */
 .header {
@@ -64,10 +47,8 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #315da8; outline-
     margin-right: auto;
 }
 
-.header .logo:hover,
-.header .logo:focus-visible {
+.header .logo:hover {
     background: transparent;
-    outline: none;
 }
 
 .header a {
@@ -78,7 +59,7 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #315da8; outline-
     color: #eef2f8;
     text-decoration: none;
     font-weight: 600;
-    transition: color 300ms ease, opacity 300ms ease;
+    transition: color 160ms ease, background-color 160ms ease, opacity 160ms ease;
 }
 
 .header a:hover,
@@ -93,6 +74,15 @@ input:focus, textarea:focus, select:focus { outline: 2px solid #315da8; outline-
     min-width: 0;
 }
 
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}
+
 /* Le champ de commentaire s'adapte à la taille de l'écran. */
 textarea { width: 100%; max-width: 550px; box-sizing: border-box; padding: 8px; }
 select { padding: 8px; }
@@ -101,15 +91,14 @@ select { padding: 8px; }
 /* Les filtres et les boutons de navigation passent à la ligne si nécessaire. */
 .filtres, .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; background: #263650; border-radius: 8px; }
 .pagination { justify-content: center; }
-.pagination a { color: black; padding: 6px; }
+.pagination a { color: #eef2f8; padding: 6px; }
 .pagination input[type=number] { width: 65px; }
-.supprimer { background: #a71919; color: white; border: 0; border-radius: 4px; cursor: pointer; }
-
 /* Mise en page des pages d'affiche et d'informations d'anime. */
 .affiche {
     display: block;
     width: min(100%, 320px);
     max-height: 480px;
+    height: auto;
     object-fit: contain;
     margin: 20px auto;
     padding: 10px;
@@ -135,12 +124,85 @@ select { padding: 8px; }
     box-shadow: 0 4px 14px rgba(20, 35, 70, 0.14);
 }
 
+/* Mise en page de la fiche anime. */
+.anime-presentation {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 24px;
+    max-width: 1000px;
+    margin: 20px auto;
+}
+
+.anime-affiche {
+    flex: 0 1 320px;
+    min-width: 0;
+}
+
+.anime-affiche .affiche {
+    width: 100%;
+    margin: 0;
+    height: auto;
+}
+
+.anime-infos {
+    flex: 1 1 320px;
+    min-width: 0;
+    max-width: 656px;
+    padding: 20px;
+    background: rgba(19, 32, 52, 0.94);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgba(20, 35, 70, 0.14);
+    overflow-wrap: anywhere;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.anime-infos p:first-child {
+    margin-top: 0;
+}
+
+.anime-infos p:last-child {
+    margin-bottom: 0;
+}
+
+@media (max-width: 700px) {
+    .anime-presentation {
+        gap: 16px;
+    }
+
+    .anime-affiche,
+    .anime-infos {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
+
+    .anime-affiche .affiche {
+        max-width: 320px;
+        margin: 0 auto;
+    }
+
+    .anime-infos { padding: 16px; }
+}
+
+@media (max-width: 600px) {
+    body { margin: 12px; }
+    .header, .main, .footer { padding: 14px; }
+    .header { padding: 14px; }
+    .header .logo { margin-right: 0; }
+}
+
 @media (min-width: 700px) {
     .anime-detail {
         display: flex;
         flex-direction: row;
         align-items: flex-start;
-        gap: 20px;
+        gap: 24px;
+        max-width: 1000px;
+        margin: 20px auto;
     }
 
     .anime-detail .affiche {
@@ -152,8 +214,13 @@ select { padding: 8px; }
     .anime-detail .anime-info {
         flex: 1;
         min-width: 0;
+        max-width: 656px;
         margin: 0;
     }
+}
+
+@media (hover: none) {
+    .carte:hover { transform: none; }
 }
 
 /* Navigation plus lisible, avec des zones cliquables et un état survolé. */
